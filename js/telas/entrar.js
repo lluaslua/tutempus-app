@@ -1,5 +1,5 @@
 import * as api from '../api.js';
-import { avisar, icone } from '../ui.js';
+import { avisar, icone, esqueletoApp } from '../ui.js';
 
 const NIVEIS = ['', 'Fraca', 'Razoável', 'Boa', 'Forte'];
 
@@ -85,7 +85,7 @@ export function telaEntrar(raiz, aoEntrar) {
       try {
         if (cadastro) await api.registrar({ ...d, nome: d.usuario });
         else await api.entrar(d.login, d.senha, 'lembrar' in d);
-        raiz.innerHTML = '<p class="carregando">Conectando…</p>';
+        raiz.innerHTML = esqueletoApp();
         await aoEntrar();
       } catch (err) {
         erro.textContent = err.message;

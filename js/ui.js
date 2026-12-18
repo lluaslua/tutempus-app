@@ -34,6 +34,56 @@ const TRACOS = {
 export const icone = (nome, tam = 20) =>
   `<svg class="icone" width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACOS[nome]}</svg>`;
 
+// ---- esqueletos de carregamento: a forma da tela, com brilho, no lugar de "Carregando…" ----
+const L = (cls = '') => `<i class="esq esq-linha ${cls}"></i>`;
+const bloco = (cols, miolo) => `<section class="bloco ${cols}">${miolo}</section>`;
+
+/** A moldura inteira (barra lateral + conteúdo) enquanto o app busca os seus dados. */
+export const esqueletoApp = () => `
+  <div class="esq-app" role="status" aria-busy="true" aria-label="Carregando">
+    <aside class="lateral">
+      <span class="marca"><img src="assets/marca.svg" alt="" width="30" height="30"><span>Tu Tempus</span></span>
+      <div class="esq-nav">${[0, 1, 2, 3, 4].map(() => `<div class="esq-item"><i class="esq esq-icone"></i>${L('medio')}</div>`).join('')}</div>
+      <div class="rodape">
+        <div class="mini esq-mini">${L('curta')}${L('grande')}${L('curta')}</div>
+        <div class="esq-conta"><i class="esq esq-rosto"></i><div>${L('medio')}${L('curta')}</div></div>
+      </div>
+    </aside>
+    <main>
+      <div class="esq-cabecalho">${L('titulo')}${L('curta')}</div>
+      <div class="grade">
+        ${bloco('c4', `${L('curta')}${L('grande')}${L('medio')}`)}
+        ${bloco('c4', `${L('curta')}${L('grande')}${L('medio')}`)}
+        ${bloco('c4', `${L('curta')}${L('grande')}${L('medio')}`)}
+        ${bloco('c8', `${L('medio')}<i class="esq esq-grafico"></i>`)}
+        ${bloco('c4', `${L('medio')}${L('')}${L('')}${L('')}`)}
+      </div>
+    </main>
+  </div>`;
+
+/** As mesas da sala de estudos. */
+export const esqueletoMesas = (n = 6) => Array.from({ length: n }, () =>
+  `<div class="esq-mesa"><i class="esq esq-rosto grande"></i>${L('medio')}${L('curta')}</div>`).join('');
+
+/** Linhas de uma lista (ranking, pedidos). */
+export const esqueletoLista = (n = 4) => Array.from({ length: n }, () =>
+  `<li class="esq-linha-lista"><i class="esq esq-rosto"></i><div>${L('medio')}${L('curta')}</div>${L('curta fim')}</li>`).join('');
+
+/** O perfil: identidade e números à esquerda, mapa e gráficos à direita. */
+export const esqueletoPerfil = () => `
+  <div class="perfil" role="status" aria-busy="true" aria-label="Carregando">
+    <aside class="perfil-lateral">
+      ${bloco('identidade', `<i class="esq esq-rosto enorme"></i>${L('titulo')}${L('medio')}<i class="esq esq-caixa"></i>`)}
+      ${bloco('', `${L('')}${L('')}${L('')}${L('')}${L('')}`)}
+    </aside>
+    <div class="perfil-principal"><div class="grade">
+      ${bloco('c12', `${L('medio')}<i class="esq esq-grafico"></i>`)}
+      ${bloco('c12', `${L('medio')}${L('')}${L('')}${L('')}`)}
+      ${bloco('c6', `${L('medio')}${L('')}${L('')}`)}
+      ${bloco('c6', `${L('medio')}${L('')}${L('')}`)}
+    </div></div>
+  </div>`;
+
 export function avisar(texto, erro = false) {
   document.querySelector('.aviso-flutuante')?.remove();
   const el = document.createElement('div');

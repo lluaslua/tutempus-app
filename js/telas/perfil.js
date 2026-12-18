@@ -5,7 +5,7 @@ import { pedir } from '../api.js';
 import { face } from '../avatar.js';
 import { blocosDoPainel, hojeEmNumeros, mapaDeAtividade, resumoEmLinhas } from '../dashboard.js';
 import * as S from '../stats.js';
-import { avisar, esc } from '../ui.js';
+import { avisar, esc, esqueletoPerfil } from '../ui.js';
 
 const ROTULOS = { estudando: 'Estudando agora', online: 'Online', offline: 'Offline' };
 
@@ -58,7 +58,7 @@ function corpo(p) {
 
 export function telaPerfil(el, param) {
   const quem = param || app.eu.usuario;
-  el.innerHTML = '<p class="apoio">Carregando…</p>';
+  el.innerHTML = esqueletoPerfil();
 
   async function carregar() {
     let p;

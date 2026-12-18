@@ -3,7 +3,7 @@ import { app } from '../app.js';
 import { pedir } from '../api.js';
 import { face } from '../avatar.js';
 import { duracao } from '../stats.js';
-import { avisar, confirmar, esc } from '../ui.js';
+import { avisar, confirmar, esc, esqueletoLista } from '../ui.js';
 
 const PERIODOS = [['hoje_ms', 'Hoje'], ['semana_ms', '7 dias'], ['mes_ms', '30 dias']];
 
@@ -42,7 +42,7 @@ export function telaAmigos(el) {
             ${PERIODOS.map(([k, r], i) => `<button data-periodo="${k}" aria-pressed="${i === 1}">${r}</button>`).join('')}
           </div>
         </header>
-        <ol class="ranking" data-ranking><p class="apoio">Carregando…</p></ol>
+        <ol class="ranking" data-ranking>${esqueletoLista()}</ol>
       </section>
     </div>`;
   const $ = (q) => el.querySelector(q);

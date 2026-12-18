@@ -1,6 +1,6 @@
 // Moldura do app: estado compartilhado, navegação por #hash e o relógio.
 import * as api from './api.js';
-import { esc, icone, avisar } from './ui.js';
+import { esc, icone, avisar, esqueletoApp } from './ui.js';
 import { face } from './avatar.js';
 import { relogio, MIN } from './stats.js';
 import { telaEntrar } from './telas/entrar.js';
@@ -222,6 +222,7 @@ function esquecer() {
 }
 
 async function iniciar() {
+  if (!raiz.querySelector('.esq-app')) raiz.innerHTML = esqueletoApp();
   try {
     await app.recarregarEu();
     await app.recarregarSessao();
@@ -229,7 +230,7 @@ async function iniciar() {
   } catch (e) {
     if (api.logado()) {
       raiz.innerHTML = `<div class="carregando"><p>${esc(e.message)}</p><button>Tentar de novo</button></div>`;
-      raiz.querySelector('button').onclick = iniciar;
+      raiz.querySelector('button').onclick = () => { raiz.innerHTML = esqueletoApp(); iniciar(); };
       return;
     }
   }
@@ -247,5 +248,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && app.eu) app.recarregarSessao().catch(() => {});
 });
 
-if (api.logado()) iniciar();
-else desenhar();
+if (api.logado()) {
+  raiz.innerHTML = esqueletoApp(); // a forma da tela até chegarem os dados
+  iniciar();
+} else desenhar();

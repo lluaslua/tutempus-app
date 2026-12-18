@@ -3,7 +3,7 @@ import { app, estadoDe } from '../app.js';
 import { pedir } from '../api.js';
 import { mesa } from '../avatar.js';
 import { relogio } from '../stats.js';
-import { esc, icone } from '../ui.js';
+import { esc, icone, esqueletoMesas } from '../ui.js';
 
 const ORDEM = { estudando: 0, online: 1, offline: 2 };
 const ROTULOS = { estudando: 'Estudando', online: 'Online', offline: 'Offline' };
@@ -34,7 +34,7 @@ export function telaSala(el) {
         <span class="contagem"><i class="ponto online"></i><b data-n="online">0</b> online</span>
         <span class="contagem"><i class="ponto offline"></i><b data-n="offline">0</b> offline</span>
       </div>
-      <div class="mesas" data-mesas><p class="apoio">Carregando…</p></div>
+      <div class="mesas" data-mesas>${esqueletoMesas()}</div>
     </div>`;
   const $ = (q) => el.querySelector(q);
   let dados = null, recebidoEm = 0, chaveDoBotao = '';
