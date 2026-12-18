@@ -499,3 +499,9 @@ img.rosto { object-fit: cover; display: block; }
   .foto-botao, .personagem > [data-previa] { align-self: center; }
   .bloco form.campo-salvar { flex-direction: column; align-items: stretch; }
 }
+
+/* ---- aviso de atualização (app desktop) ---- */
+.aviso-update { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: grid; gap: .75rem; max-width: min(24rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; border-radius: 14px; background: var(--cartao); border: 1px solid var(--acento); box-shadow: 0 8px 28px rgb(0 0 0 / .28); }
+.aviso-update-texto { display: grid; gap: .2rem; }
+.aviso-update-acoes { display: flex; gap: .5rem; flex-wrap: wrap; }
+.aviso-update-acoes button { min-height: 2.4rem; }

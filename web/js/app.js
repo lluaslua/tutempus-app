@@ -12,6 +12,7 @@ import { telaRelatorios } from './telas/relatorios.js';
 import { telaPerfil } from './telas/perfil.js';
 import { aplicarTema, temaSalvo, TEMAS } from './tema.js';
 import { abrirConfiguracoes } from './configuracoes.js';
+import { iniciarAtualizacoes } from './atualizacao.js';
 
 export const fusoLocal = () => -new Date().getTimezoneOffset();
 
@@ -253,3 +254,4 @@ if (api.logado()) {
   raiz.innerHTML = esqueletoApp(); // a forma da tela até chegarem os dados
   iniciar();
 } else desenhar();
+iniciarAtualizacoes(); // só faz algo no app desktop
