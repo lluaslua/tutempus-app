@@ -294,23 +294,14 @@ main { padding: 2rem 2.25rem 3rem; min-width: 0; }
 
 /* ---- entrada ---- */
 .entrada { min-height: 100vh; display: grid; gap: 1.5rem; align-content: center; justify-items: center; padding: 2rem 1rem; }
-.entrada aside { display: grid; gap: 1.25rem; justify-items: center; text-align: center; }
 .entrada .marca { padding: 0; font-size: 1.3rem; }
-.chamada { font-size: 1.5rem; font-weight: 600; line-height: 1.3; text-wrap: balance; max-width: 26rem; }
-.entrada ul { list-style: none; margin: 0; padding: 0; display: none; gap: 1rem; color: var(--apoio); }
-.entrada li { display: flex; align-items: center; gap: .75rem; }
-.entrada li .icone { color: var(--acento); }
+.entrada .marca span { display: inline; }
 .entrada-cartao { display: grid; gap: 1rem; width: 100%; max-width: 27rem; padding: 1.75rem; border-radius: 16px; background: var(--cartao); border: 1px solid var(--linha); }
 .entrada-cartao h1 { font-size: 1.6rem; }
 .entrada-cartao header p { color: var(--apoio); margin-top: .3rem; }
 .grande-botao { min-height: 2.9rem; }
 .erro-de-form { padding: .6rem .8rem; border-radius: 8px; border: 1px solid var(--vermelho); color: var(--vermelho); }
 .troca { text-align: center; color: var(--apoio); }
-@media (min-width: 58rem) {
-  .entrada { grid-template-columns: minmax(0, 26rem) minmax(0, 27rem); justify-content: center; gap: 4rem; align-items: center; }
-  .entrada aside { justify-items: start; text-align: left; }
-  .entrada ul { display: grid; }
-}
 
 /* ---- telas menores ---- */
 @media (max-width: 1200px) {

@@ -28,15 +28,7 @@ export function telaEntrar(raiz, aoEntrar) {
   const desenhar = () => {
     raiz.innerHTML = `
       <div class="entrada">
-        <aside>
-          <span class="marca"><img src="assets/marca.svg" alt="" width="40" height="40"><span>Tu Tempus</span></span>
-          <p class="chamada">Estude junto com os seus amigos, cada um na sua mesa.</p>
-          <ul>
-            <li>${icone('relogio')} Cronômetro, metas, matérias e Pomodoro</li>
-            <li>${icone('sala')} Veja quem está estudando agora</li>
-            <li>${icone('relatorios')} Compare o seu tempo de estudo com o deles</li>
-          </ul>
-        </aside>
+        <span class="marca"><img src="assets/marca.svg" alt="" width="40" height="40"><span>Tu Tempus</span></span>
         <form class="entrada-cartao">
           <header>
             <h1>${cadastro ? 'Criar conta' : 'Bem-vindo de volta'}</h1>
