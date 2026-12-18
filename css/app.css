@@ -306,7 +306,12 @@ main { padding: 2rem 2.25rem 3rem; min-width: 0; }
 .predefinicoes { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* ---- plano de estudo: duas colunas, alvos de toque de 44px, estados claros ---- */
-.plano { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1rem; align-items: start; max-width: 74rem; }
+.plano { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+/* tela larga: Metas | Matérias | Roteiro, os três esticados até a borda e da mesma altura */
+@media (min-width: 1500px) {
+  .plano { grid-template-columns: minmax(0, 28rem) minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .plano > .plano-lateral { display: contents; }
+}
 .plano-lateral { display: grid; gap: 1rem; min-width: 0; }
 .plano .bloco, .plano .materias, .plano .roteiro, .plano .semana { grid-template-columns: minmax(0, 1fr); }
 .plano .bloco > header { align-items: flex-start; flex-wrap: nowrap; gap: 1rem; }
