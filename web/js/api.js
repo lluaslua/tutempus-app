@@ -66,3 +66,8 @@ export async function sair() {
   await pedir('POST', '/auth/sair').catch(() => {});
   guardar('');
 }
+
+// Esqueci a senha: e-mail -> código -> senha nova.
+export const recuperarSenha = (email) => pedir('POST', '/auth/recuperar', { email });
+export const conferirRecuperacao = (email, codigo) => pedir('POST', '/auth/recuperar/conferir', { email, codigo });
+export const redefinirSenha = (email, codigo, senha) => pedir('POST', '/auth/redefinir', { email, codigo, senha });

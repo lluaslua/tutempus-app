@@ -1,5 +1,6 @@
 import * as api from '../api.js';
 import { avisar, icone, esqueletoApp } from '../ui.js';
+import { telaRecuperar } from './recuperar.js';
 import { telaCodigo } from './codigo.js';
 
 const NIVEIS = ['', 'Fraca', 'Razoável', 'Boa', 'Forte'];
@@ -66,7 +67,10 @@ export function telaEntrar(raiz, aoEntrar) {
     const senha = form.querySelector('#senha');
     form.querySelector('[data-troca]').onclick = () => { cadastro = !cadastro; desenhar(); };
     form.querySelector('[data-esqueci]')?.addEventListener('click', () =>
-      avisar('A recuperação de senha ainda não está disponível.'));
+      telaRecuperar(raiz, {
+        aoVoltar: desenhar,
+        aoConcluir: () => { desenhar(); avisar('Senha alterada. Entre com a nova senha.'); },
+      }));
     form.querySelector('.olho').onclick = (e) => {
       const b = e.currentTarget, mostrar = senha.type === 'password';
       senha.type = mostrar ? 'text' : 'password';
