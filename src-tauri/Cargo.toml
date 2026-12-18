@@ -14,6 +14,7 @@ tauri-plugin-http = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"
 serde_json = "1"
+keyring = { version = "3", features = ["windows-native"] }
 
 # Executável pequeno: é um app que fica aberto o dia todo.
 [profile.release]

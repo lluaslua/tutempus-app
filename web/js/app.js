@@ -248,6 +248,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && app.eu) app.recarregarSessao().catch(() => {});
 });
 
+await api.carregarSessao(); // no app, o login lembrado vem do cofre do Windows
 if (api.logado()) {
   raiz.innerHTML = esqueletoApp(); // a forma da tela até chegarem os dados
   iniciar();

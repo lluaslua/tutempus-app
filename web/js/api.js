@@ -1,21 +1,54 @@
 const base = (window.TUTEMPUS_API || '') + '/api';
-// No app desktop (Tauri) as chamadas saem pelo Rust, que só fala com o servidor do Tu Tempus.
+// No app desktop (Tauri) as chamadas saem pelo Rust, que só fala com o servidor do Tu Tempus
+// (e não segue redirecionamento: nada de a resposta mandar o pedido para outro endereço).
 // No navegador é o fetch de sempre.
-const buscar = (...a) => (window.__TAURI__?.http?.fetch ?? fetch)(...a);
+const noApp = !!window.__TAURI__?.core;
+const buscar = noApp
+  ? (url, init = {}) => window.__TAURI__.http.fetch(url, { ...init, maxRedirections: 0 })
+  : (...a) => fetch(...a);
 const CHAVE = 'tutempus.token';
 
-// "Lembrar de mim" marcado: o login fica no localStorage. Desmarcado: só até fechar a janela.
-let token = localStorage.getItem(CHAVE) || sessionStorage.getItem(CHAVE) || '';
+// No app, o login "lembrado" fica no Gerenciador de Credenciais do Windows (comandos do Rust),
+// não em arquivo na pasta do app. No navegador, no localStorage.
+const cofre = noApp
+  ? {
+    ler: () => window.__TAURI__.core.invoke('token_ler'),
+    gravar: (t) => window.__TAURI__.core.invoke('token_gravar', { token: t }),
+  }
+  : null;
+
+// "Lembrar de mim" marcado: o login fica guardado. Desmarcado: só até fechar a janela.
+let token = sessionStorage.getItem(CHAVE) || (cofre ? '' : localStorage.getItem(CHAVE)) || '';
 let aoPerderSessao = () => {};
 
 export const logado = () => !!token;
 export const quandoPerderSessao = (f) => { aoPerderSessao = f; };
 
-function guardar(t, lembrar = true) {
+/** No app, busca o login guardado no cofre. Chame uma vez antes de olhar `logado()`. */
+export async function carregarSessao() {
+  if (!cofre) return;
+  if (!token) token = (await cofre.ler().catch(() => null)) || '';
+  // Versões antigas deixavam o token em texto no localStorage: passa para o cofre e apaga de lá.
+  const velho = localStorage.getItem(CHAVE);
+  if (velho) {
+    localStorage.removeItem(CHAVE);
+    if (!token) {
+      token = velho;
+      await cofre.gravar(velho).catch(() => {});
+    }
+  }
+}
+
+async function guardar(t, lembrar = true) {
   token = t;
   localStorage.removeItem(CHAVE);
   sessionStorage.removeItem(CHAVE);
-  if (t) (lembrar ? localStorage : sessionStorage).setItem(CHAVE, t);
+  if (cofre) {
+    await cofre.gravar(t && lembrar ? t : null).catch(() => {});
+    if (t && !lembrar) sessionStorage.setItem(CHAVE, t);
+  } else if (t) {
+    (lembrar ? localStorage : sessionStorage).setItem(CHAVE, t);
+  }
 }
 
 export async function pedir(metodo, rota, corpo) {
@@ -45,7 +78,7 @@ export async function pedir(metodo, rota, corpo) {
 }
 
 export async function entrar(login, senha, lembrar) {
-  guardar((await pedir('POST', '/auth/entrar', { login, senha })).token, lembrar);
+  await guardar((await pedir('POST', '/auth/entrar', { login, senha })).token, lembrar);
 }
 
 // Verificação de e-mail no cadastro: o servidor manda um código de 6 dígitos (POST /auth/codigo)
@@ -59,12 +92,12 @@ export async function enviarCodigo(email) {
 }
 
 export async function registrar(dados) {
-  guardar((await pedir('POST', '/auth/registrar', dados)).token);
+  await guardar((await pedir('POST', '/auth/registrar', dados)).token);
 }
 
 export async function sair() {
   await pedir('POST', '/auth/sair').catch(() => {});
-  guardar('');
+  await guardar('');
 }
 
 // Esqueci a senha: e-mail -> código -> senha nova.

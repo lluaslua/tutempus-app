@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local-dev",
+  "description": "SÓ PARA DESENVOLVIMENTO: deixa a janela falar com a API rodando neste PC. Fica fora do app de produção; veja tauri.local.conf.json.",
+  "windows": ["main"],
+  "permissions": [
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "http://127.0.0.1:8090/*" }
+      ]
+    }
+  ]
+}

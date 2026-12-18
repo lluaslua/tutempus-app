@@ -1,14 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "principal",
-  "description": "A janela do Tu Tempus só pode falar com o servidor do Tu Tempus.",
+  "description": "A janela do Tu Tempus só pode falar com o servidor do Tu Tempus e guardar o token de login no cofre do Windows.",
   "windows": ["main"],
   "permissions": [
+    "allow-token-ler",
+    "allow-token-gravar",
     {
       "identifier": "http:default",
       "allow": [
-        { "url": "https://tutempus.onrender.com/*" },
-        { "url": "http://127.0.0.1:8090/*" }
+        { "url": "https://tutempus.onrender.com/*" }
       ]
     }
   ]

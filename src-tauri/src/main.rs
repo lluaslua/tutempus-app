@@ -13,7 +13,37 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 const API: &str = "https://tutempus.onrender.com";
 /// Único endereço alternativo aceito, para testar com a API rodando neste PC.
+/// Só existe em build de desenvolvimento (a capability "local-dev" também fica de fora do app final).
+#[cfg(debug_assertions)]
 const API_LOCAL: &str = "http://127.0.0.1:8090";
+
+// O token de login fica no Gerenciador de Credenciais do Windows, não em arquivo na pasta do app:
+// um programa qualquer do usuário que copie a pasta do WebView2 não o encontra lá.
+const COFRE_SERVICO: &str = "com.tutempus.app";
+const COFRE_CONTA: &str = "sessao";
+
+fn cofre() -> Option<keyring::Entry> {
+    keyring::Entry::new(COFRE_SERVICO, COFRE_CONTA).ok()
+}
+
+#[tauri::command]
+fn token_ler() -> Option<String> {
+    cofre()?.get_password().ok().filter(|t| !t.is_empty())
+}
+
+/// `None` apaga o token do cofre (sair da conta, ou entrar sem "Lembrar de mim").
+#[tauri::command]
+fn token_gravar(token: Option<String>) -> Result<(), String> {
+    let cofre = cofre().ok_or("cofre indisponível")?;
+    match token {
+        Some(t) if !t.is_empty() && t.len() <= 256 => cofre.set_password(&t).map_err(|e| e.to_string()),
+        Some(_) => Err("token inválido".into()),
+        None => match cofre.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(e) => Err(e.to_string()),
+        },
+    }
+}
 
 fn mostrar(app: &AppHandle) {
     if let Some(janela) = app.get_webview_window("main") {
@@ -24,10 +54,20 @@ fn mostrar(app: &AppHandle) {
 }
 
 fn endereco_da_api() -> &'static str {
-    match std::env::var("TUTEMPUS_API").as_deref() {
-        Ok(v) if v == API_LOCAL => API_LOCAL,
-        _ => API,
+    #[cfg(debug_assertions)]
+    if std::env::var("TUTEMPUS_API").as_deref() == Ok(API_LOCAL) {
+        return API_LOCAL;
     }
+    API
+}
+
+/// Só as telas do próprio app: esquema `tauri`, ou `tauri.localhost` na porta padrão.
+/// (Conferir só o nome deixaria passar `http://tauri.localhost:9999`, um servidor local qualquer.)
+fn endereco_do_app(url: &tauri::Url) -> bool {
+    url.scheme() == "tauri"
+        || (url.host_str() == Some("tauri.localhost")
+            && url.port().is_none()
+            && matches!(url.scheme(), "http" | "https"))
 }
 
 fn main() {
@@ -35,6 +75,7 @@ fn main() {
         // Abrir de novo não cria outra janela: traz a que já existe.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| mostrar(app)))
         .plugin(tauri_plugin_http::init())
+        .invoke_handler(tauri::generate_handler![token_ler, token_gravar])
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec!["--oculto"]),
@@ -51,9 +92,9 @@ fn main() {
                 .visible(false)
                 .initialization_script(format!("window.TUTEMPUS_API = {api};"))
                 // A janela nunca sai das telas do app: qualquer outro endereço é recusado.
-                .on_navigation(|url| {
-                    url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
-                })
+                .on_navigation(endereco_do_app)
+                // E nenhuma janela nova (window.open): nada de abrir uma página de fora dentro do app.
+                .on_new_window(|_url, _recursos| tauri::webview::NewWindowResponse::Deny)
                 .build()?;
             if !oculto {
                 janela.show()?;
@@ -108,4 +149,34 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Tu Tempus");
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn so_as_telas_do_app_passam_na_navegacao() {
+        let ok = |u: &str| endereco_do_app(&u.parse().unwrap());
+        assert!(ok("http://tauri.localhost/index.html"));
+        assert!(ok("https://tauri.localhost/"));
+        assert!(ok("tauri://localhost/"));
+        assert!(!ok("http://tauri.localhost:9999/"));
+        assert!(!ok("https://tutempus.onrender.com/"));
+        assert!(!ok("http://127.0.0.1:8090/"));
+        assert!(!ok("https://tauri.localhost.evil.com/"));
+        assert!(!ok("file:///C:/Windows/win.ini"));
+    }
+
+    #[test]
+    fn cofre_guarda_le_e_apaga() {
+        // Conta de teste própria: não mexe no token de verdade.
+        let e = keyring::Entry::new("com.tutempus.app.teste", "sessao-teste").unwrap();
+        let _ = e.delete_credential();
+        assert!(e.get_password().is_err());
+        e.set_password("abc123").unwrap();
+        assert_eq!(e.get_password().unwrap(), "abc123");
+        e.delete_credential().unwrap();
+        assert!(matches!(e.get_password(), Err(keyring::Error::NoEntry)));
+    }
 }

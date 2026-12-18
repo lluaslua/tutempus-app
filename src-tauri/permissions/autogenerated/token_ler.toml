@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-token-ler"
+description = "Enables the token_ler command without any pre-configured scope."
+commands.allow = ["token_ler"]
+
+[[permission]]
+identifier = "deny-token-ler"
+description = "Denies the token_ler command without any pre-configured scope."
+commands.deny = ["token_ler"]
