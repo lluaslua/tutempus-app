@@ -1,5 +1,5 @@
 import * as api from '../api.js';
-import { avisar, icone, esqueletoApp } from '../ui.js';
+import { avisar, esc, icone, esqueletoApp } from '../ui.js';
 import { telaRecuperar } from './recuperar.js';
 import { telaCodigo } from './codigo.js';
 
@@ -39,10 +39,10 @@ export function telaEntrar(raiz, aoEntrar) {
           </header>
           ${cadastro ? `
             <label class="campo"><b>Apelido</b>
-              <input name="usuario" value="${rascunho.usuario ?? ''}" required pattern="[a-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false">
+              <input name="usuario" value="${esc(rascunho.usuario)}" required pattern="[a-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false">
               <small>De 3 a 20 caracteres: letras minúsculas, números ou _</small></label>
             <label class="campo"><b>E-mail</b>
-              <input name="email" type="email" value="${rascunho.email ?? ''}" required autocomplete="email"></label>`
+              <input name="email" type="email" value="${esc(rascunho.email)}" required autocomplete="email"></label>`
     : `
             <label class="campo"><b>E-mail</b>
               <input name="login" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>`}
