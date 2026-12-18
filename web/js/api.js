@@ -48,6 +48,16 @@ export async function entrar(login, senha, lembrar) {
   guardar((await pedir('POST', '/auth/entrar', { login, senha })).token, lembrar);
 }
 
+// Verificação de e-mail no cadastro: o servidor manda um código de 6 dígitos (POST /auth/codigo)
+// e o cadastro (POST /auth/registrar) só vale com esse código. Em false, a tela do código
+// vira uma prévia: nada é enviado e o servidor vai recusar o cadastro.
+export const VERIFICACAO_REAL = true;
+
+export async function enviarCodigo(email) {
+  if (!VERIFICACAO_REAL) return;
+  await pedir('POST', '/auth/codigo', { email });
+}
+
 export async function registrar(dados) {
   guardar((await pedir('POST', '/auth/registrar', dados)).token);
 }

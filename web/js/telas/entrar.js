@@ -1,5 +1,6 @@
 import * as api from '../api.js';
 import { avisar, icone, esqueletoApp } from '../ui.js';
+import { telaCodigo } from './codigo.js';
 
 const NIVEIS = ['', 'Fraca', 'Razoável', 'Boa', 'Forte'];
 
@@ -25,6 +26,7 @@ function medidor(senha) {
 
 export function telaEntrar(raiz, aoEntrar) {
   let cadastro = false;
+  let rascunho = {}; // apelido e e-mail digitados, para não perder ao voltar da tela do código
   const desenhar = () => {
     raiz.innerHTML = `
       <div class="entrada">
@@ -36,10 +38,10 @@ export function telaEntrar(raiz, aoEntrar) {
           </header>
           ${cadastro ? `
             <label class="campo"><b>Apelido</b>
-              <input name="usuario" required pattern="[a-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false">
+              <input name="usuario" value="${rascunho.usuario ?? ''}" required pattern="[a-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false">
               <small>De 3 a 20 caracteres: letras minúsculas, números ou _</small></label>
             <label class="campo"><b>E-mail</b>
-              <input name="email" type="email" required autocomplete="email"></label>`
+              <input name="email" type="email" value="${rascunho.email ?? ''}" required autocomplete="email"></label>`
     : `
             <label class="campo"><b>E-mail</b>
               <input name="login" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>`}
@@ -87,8 +89,24 @@ export function telaEntrar(raiz, aoEntrar) {
       botao.innerHTML = `<span class="girando" aria-hidden="true"></span><span>${cadastro ? 'Criando conta…' : 'Entrando…'}</span>`;
       erro.hidden = true;
       try {
-        if (cadastro) await api.registrar({ ...d, nome: d.usuario });
-        else await api.entrar(d.login, d.senha, 'lembrar' in d);
+        if (cadastro) {
+          // Passo 2 do cadastro: confirmar o e-mail com um código antes de criar a conta.
+          rascunho = { usuario: d.usuario, email: d.email };
+          await api.enviarCodigo(d.email);
+          telaCodigo(raiz, {
+            email: d.email,
+            previa: !api.VERIFICACAO_REAL,
+            aoReenviar: () => api.enviarCodigo(d.email),
+            aoVoltar: desenhar,
+            aoConfirmar: async (codigo) => {
+              await api.registrar({ ...d, nome: d.usuario, codigo });
+              raiz.innerHTML = esqueletoApp();
+              await aoEntrar();
+            },
+          });
+          return;
+        }
+        await api.entrar(d.login, d.senha, 'lembrar' in d);
         raiz.innerHTML = esqueletoApp();
         await aoEntrar();
       } catch (err) {
