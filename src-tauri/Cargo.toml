@@ -1,0 +1,24 @@
+[package]
+name = "tutempus"
+version = "0.1.0"
+description = "Tu Tempus: estude junto com os amigos"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-http = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+serde_json = "1"
+
+# Executável pequeno: é um app que fica aberto o dia todo.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

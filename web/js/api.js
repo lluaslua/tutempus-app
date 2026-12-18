@@ -1,4 +1,7 @@
 const base = (window.TUTEMPUS_API || '') + '/api';
+// No app desktop (Tauri) as chamadas saem pelo Rust, que só fala com o servidor do Tu Tempus.
+// No navegador é o fetch de sempre.
+const buscar = (...a) => (window.__TAURI__?.http?.fetch ?? fetch)(...a);
 const CHAVE = 'tutempus.token';
 
 // "Lembrar de mim" marcado: o login fica no localStorage. Desmarcado: só até fechar a janela.
@@ -18,7 +21,7 @@ function guardar(t, lembrar = true) {
 export async function pedir(metodo, rota, corpo) {
   let res;
   try {
-    res = await fetch(base + rota, {
+    res = await buscar(base + rota, {
       method: metodo,
       headers: {
         ...(token && { Authorization: 'Bearer ' + token }),
