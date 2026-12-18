@@ -45,6 +45,44 @@ fn token_gravar(token: Option<String>) -> Result<(), String> {
     }
 }
 
+// --- Atualização automática -----------------------------------------------------------
+// O endereço da atualização e a chave pública de assinatura ficam no tauri.conf.json (dentro do
+// executável). A interface só pode pedir "verificar" e "instalar": ela não escolhe de onde baixar,
+// e o Rust só instala um pacote cuja assinatura bata com a chave pública embutida.
+use tauri_plugin_updater::UpdaterExt;
+
+/// A atualização achada por `verificar_atualizacao`, guardada até o clique em "Atualizar".
+struct AtualizacaoPendente(std::sync::Mutex<Option<tauri_plugin_updater::Update>>);
+
+#[derive(serde::Serialize)]
+struct InfoDaAtualizacao {
+    versao: String,
+    notas: Option<String>,
+}
+
+#[tauri::command]
+async fn verificar_atualizacao(
+    app: AppHandle,
+    pendente: tauri::State<'_, AtualizacaoPendente>,
+) -> Result<Option<InfoDaAtualizacao>, String> {
+    let achada = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    let info = achada.as_ref().map(|u| InfoDaAtualizacao { versao: u.version.clone(), notas: u.body.clone() });
+    *pendente.0.lock().map_err(|e| e.to_string())? = achada;
+    Ok(info)
+}
+
+/// Baixa, confere a assinatura e instala. No Windows o instalador fecha o app e abre o novo.
+#[tauri::command]
+async fn instalar_atualizacao(pendente: tauri::State<'_, AtualizacaoPendente>) -> Result<(), String> {
+    let update = pendente.0.lock().map_err(|e| e.to_string())?.take().ok_or("nenhuma atualização pendente")?;
+    update.download_and_install(|_baixado, _total| {}, || {}).await.map_err(|e| e.to_string())
+}
+
 fn mostrar(app: &AppHandle) {
     if let Some(janela) = app.get_webview_window("main") {
         let _ = janela.show();
@@ -75,7 +113,14 @@ fn main() {
         // Abrir de novo não cria outra janela: traz a que já existe.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| mostrar(app)))
         .plugin(tauri_plugin_http::init())
-        .invoke_handler(tauri::generate_handler![token_ler, token_gravar])
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(AtualizacaoPendente(std::sync::Mutex::new(None)))
+        .invoke_handler(tauri::generate_handler![
+            token_ler,
+            token_gravar,
+            verificar_atualizacao,
+            instalar_atualizacao
+        ])
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec!["--oculto"]),

@@ -1,11 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "principal",
-  "description": "A janela do Tu Tempus só pode falar com o servidor do Tu Tempus e guardar o token de login no cofre do Windows.",
+  "description": "A janela do Tu Tempus só pode falar com o servidor do Tu Tempus e guardar o token de login no cofre do Windows e se atualizar (pacote assinado).",
   "windows": ["main"],
   "permissions": [
     "allow-token-ler",
     "allow-token-gravar",
+    "allow-verificar-atualizacao",
+    "allow-instalar-atualizacao",
     {
       "identifier": "http:default",
       "allow": [
