@@ -16,7 +16,9 @@ export function telaCodigo(raiz, { email, previa = true, aoConfirmar, aoVoltar, 
               `<input inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="Dígito ${i + 1}">`).join('')}
           </div>
         </div>
-        ${previa ? '<p class="codigo-aviso">Esta tela é uma prévia: nenhum e-mail foi enviado ainda.</p>' : ''}
+        ${previa
+          ? '<p class="codigo-aviso">Esta tela é uma prévia: nenhum e-mail foi enviado ainda.</p>'
+          : '<p class="codigo-aviso">Não chegou? Olhe o spam. Se você já tem conta, volte e use "Esqueci minha senha".</p>'}
         <p class="erro-de-form" role="alert" hidden></p>
         <button class="primario grande-botao">Confirmar código</button>
         <p class="troca">

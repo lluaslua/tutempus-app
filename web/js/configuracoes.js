@@ -112,6 +112,10 @@ function abaSeguranca() {
       <h3>E-mail</h3>
       <form data-form="email">
         <label class="campo"><span>E-mail</span><input type="email" name="email" required value="${esc(app.eu.email)}" autocomplete="email"></label>
+        <div class="linha-nova">
+          <button type="button" class="discreto" data-codigo-email>Enviar código ao novo e-mail</button>
+        </div>
+        <label class="campo"><span>Código recebido no novo e-mail</span><input name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code"></label>
         <label class="campo"><span>Senha atual</span><input type="password" name="atual" required autocomplete="current-password"></label>
         <button class="primario">Trocar e-mail</button>
       </form>
@@ -204,7 +208,7 @@ export function abrirConfiguracoes(aoSair) {
       case 'motivo':
         return fazer(() => api.pedir('POST', '/eu/motivos', { nome: f.get('nome'), minutos: n('minutos') }), 'Motivo criado.');
       case 'email':
-        return fazer(() => api.pedir('POST', '/eu/email', { atual: f.get('atual'), email: f.get('email') }), 'E-mail trocado.');
+        return fazer(() => api.pedir('POST', '/eu/email', { atual: f.get('atual'), email: f.get('email'), codigo: f.get('codigo') }), 'E-mail trocado. As outras sessões foram encerradas.');
       case 'senha':
         return fazer(() => api.pedir('POST', '/eu/senha', { atual: f.get('atual'), nova: f.get('nova') }), 'Senha trocada.');
       case 'estudo': {
@@ -241,6 +245,12 @@ export function abrirConfiguracoes(aoSair) {
     } else if (b.matches('[data-sair]')) {
       d.close();
       aoSair();
+    } else if (b.matches('[data-codigo-email]')) {
+      const email = b.form.email.value.trim();
+      if (!b.form.email.checkValidity() || !email) { dizer('Digite o novo e-mail primeiro.', true); return; }
+      api.pedir('POST', '/auth/codigo', { email })
+        .then(() => dizer('Se o endereço puder ser usado, enviamos um código. Olhe também o spam.'))
+        .catch((err) => dizer(err.message, true));
     } else if (b.matches('[data-tirar-foto]')) {
       fazer(() => api.pedir('PUT', '/eu/foto', { foto: null }), 'Foto removida.');
     } else if (b.dataset.campo) {
