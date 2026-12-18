@@ -366,6 +366,11 @@ main { padding: 2rem 2.25rem 3rem; min-width: 0; }
 .entrada-cartao h1 { font-size: 1.6rem; }
 .entrada-cartao header p { color: var(--apoio); margin-top: .3rem; }
 .grande-botao { min-height: 2.9rem; }
+/* círculo de carregamento dentro do botão */
+.girando { display: inline-block; width: 1.05rem; height: 1.05rem; flex-shrink: 0; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .girando { animation-duration: 2.4s; } }
+button[aria-busy='true']:disabled { opacity: 1; cursor: progress; }
 .erro-de-form { padding: .6rem .8rem; border-radius: 8px; border: 1px solid var(--vermelho); color: var(--vermelho); }
 .troca { text-align: center; color: var(--apoio); }
 

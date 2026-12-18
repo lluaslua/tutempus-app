@@ -80,7 +80,11 @@ export function telaEntrar(raiz, aoEntrar) {
       const d = Object.fromEntries(new FormData(form));
       const botao = form.querySelector('.grande-botao');
       const erro = form.querySelector('.erro-de-form');
+      const rotuloDoBotao = botao.innerHTML;
+      // Círculo girando no botão enquanto o servidor responde (no plano grátis ele pode demorar a acordar).
       botao.disabled = true;
+      botao.setAttribute('aria-busy', 'true');
+      botao.innerHTML = `<span class="girando" aria-hidden="true"></span><span>${cadastro ? 'Criando conta…' : 'Entrando…'}</span>`;
       erro.hidden = true;
       try {
         if (cadastro) await api.registrar({ ...d, nome: d.usuario });
@@ -91,6 +95,8 @@ export function telaEntrar(raiz, aoEntrar) {
         erro.textContent = err.message;
         erro.hidden = false;
         botao.disabled = false;
+        botao.removeAttribute('aria-busy');
+        botao.innerHTML = rotuloDoBotao;
       }
     };
   };
