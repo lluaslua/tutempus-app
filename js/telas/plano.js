@@ -1,8 +1,8 @@
 // Plano de estudo: metas por dia da semana, matérias e roteiro.
 import { app } from '../app.js';
 import { pedir } from '../api.js';
-import { DIAS } from '../stats.js';
-import { avisar, confirmar, esc } from '../ui.js';
+import { DIAS, duracao } from '../stats.js';
+import { avisar, confirmar, esc, icone } from '../ui.js';
 
 const CORES = ['#2f9e6b', '#4b73d9', '#e8813a', '#c94f7c', '#8b5fd3', '#d8a520', '#2aa5b8', '#d1495b'];
 
@@ -11,57 +11,102 @@ export function telaPlano(el) {
     const { plano, materias, config } = app.eu;
     const ativas = materias.filter((m) => !m.arquivada);
     const r = config.roteiro;
+    const nomeDe = (id) => ativas.find((m) => m.id === id)?.nome ?? 'matéria';
     const blocos = (grupo) => r[grupo].map((b, i) => `
       <li class="bloco-do-roteiro">
-        <select data-bloco="${grupo}" data-i="${i}" data-campo="materia_id" aria-label="Matéria do bloco">
+        <select data-bloco="${grupo}" data-i="${i}" data-campo="materia_id" aria-label="Matéria do bloco ${i + 1}">
           ${ativas.map((m) => `<option value="${esc(m.id)}" ${m.id === b.materia_id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}
         </select>
-        <label class="com-unidade"><input type="number" min="1" max="720" value="${b.minutos}" data-bloco="${grupo}" data-i="${i}" data-campo="minutos" aria-label="Minutos"><span>min</span></label>
-        <button class="discreto" data-tirar="${grupo}" data-i="${i}">Remover</button>
+        <label class="com-unidade"><input type="number" inputmode="numeric" min="1" max="720" value="${b.minutos}" data-bloco="${grupo}" data-i="${i}" data-campo="minutos" aria-label="Minutos do bloco ${i + 1}"><span>min</span></label>
+        <button class="discreto" data-tirar="${grupo}" data-i="${i}" aria-label="Remover bloco ${i + 1} (${esc(nomeDe(b.materia_id))})">Remover</button>
       </li>`).join('');
+    const soma = (grupo) => r[grupo].reduce((a, b) => a + b.minutos, 0);
+    const resumo = (grupo) => (r[grupo].length ? ` · ${duracao(soma(grupo) * 60_000)}` : '');
+    const total = [0, 1, 2, 3, 4, 5, 6].reduce((a, d) => a + (plano[d].ativo ? plano[d].meta_min : 0), 0);
     el.innerHTML = `
       <div class="cabecalho"><h1>Plano de estudo</h1><p>Dias da semana, metas e matérias</p></div>
-      <div class="coluna estreita">
-        <section class="bloco">
-          <header><h3>Metas da semana</h3></header>
+      <div class="plano">
+        <section class="bloco plano-metas" aria-labelledby="t-metas">
+          <header>
+            <div><h3 id="t-metas">Metas da semana</h3><p class="apoio">Quanto você quer estudar em cada dia.</p></div>
+            <p class="total-semana" aria-live="polite"><span class="apoio">Total</span> <strong data-total>${duracao(total * 60_000)}</strong></p>
+          </header>
           <form data-plano>
-            <ul class="semana">${[1, 2, 3, 4, 5, 6, 0].map((d) => `
+            <ul class="semana">${[1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const lig = plano[d].ativo;
+    return `
+              <li class="${lig ? '' : 'off'}">
+                <label class="interruptor"><input type="checkbox" name="ativo${d}" ${lig ? 'checked' : ''}><span>${DIAS[d]}</span></label>
+                <label class="com-unidade"><input type="number" inputmode="numeric" name="h${d}" min="0" max="24" value="${Math.floor(plano[d].meta_min / 60)}" aria-label="${DIAS[d]}: horas" ${lig ? '' : 'readonly aria-disabled="true"'}><span>h</span></label>
+                <label class="com-unidade"><input type="number" inputmode="numeric" name="m${d}" min="0" max="59" value="${plano[d].meta_min % 60}" aria-label="${DIAS[d]}: minutos" ${lig ? '' : 'readonly aria-disabled="true"'}><span>min</span></label>
+              </li>`;
+  }).join('')}</ul>
+            <div class="acoes">
+              <button class="primario" data-salvar disabled>Salvar metas</button>
+              <button type="button" class="discreto" data-igualar title="Copia a meta do primeiro dia ligado para os outros dias ligados">Igualar dias ligados</button>
+            </div>
+          </form>
+        </section>
+        <div class="plano-lateral">
+          <section class="bloco" aria-labelledby="t-materias">
+            <header><div><h3 id="t-materias">Matérias</h3><p class="apoio">Os amigos veem a matéria que você está estudando.</p></div></header>
+            ${ativas.length ? `<ul class="materias">${ativas.map((m) => `
               <li>
-                <label class="interruptor"><input type="checkbox" name="ativo${d}" ${plano[d].ativo ? 'checked' : ''}><span>${DIAS[d]}</span></label>
-                <label class="com-unidade"><input type="number" name="h${d}" min="0" max="24" value="${Math.floor(plano[d].meta_min / 60)}" aria-label="Horas"><span>h</span></label>
-                <label class="com-unidade"><input type="number" name="m${d}" min="0" max="59" value="${plano[d].meta_min % 60}" aria-label="Minutos"><span>min</span></label>
-              </li>`).join('')}</ul>
-            <button class="primario">Salvar metas</button>
-          </form>
-        </section>
-        <section class="bloco">
-          <header><h3>Matérias</h3></header>
-          ${ativas.length ? `<ul class="materias">${ativas.map((m) => `
-            <li>
-              <input type="color" value="${esc(m.cor)}" data-materia="${esc(m.id)}" data-campo="cor" aria-label="Cor">
-              <input value="${esc(m.nome)}" maxlength="40" data-materia="${esc(m.id)}" data-campo="nome" aria-label="Nome da matéria">
-              <button class="discreto" data-arquivar="${esc(m.id)}">Arquivar</button>
-            </li>`).join('')}</ul>` : '<p class="apoio">Nenhuma matéria ainda.</p>'}
-          <form class="linha-nova" data-nova-materia>
-            <input type="color" name="cor" value="${CORES[materias.length % CORES.length]}" aria-label="Cor">
-            <input name="nome" placeholder="Nova matéria (ex.: Matemática)" required maxlength="40">
-            <button>Adicionar</button>
-          </form>
-          <p class="apoio">Os amigos veem o nome da matéria que você está estudando.</p>
-        </section>
-        <section class="bloco">
-          <header><h3>Roteiro de matérias</h3>
-            <label class="interruptor"><input type="checkbox" data-roteiro-ativo ${r.ativo ? 'checked' : ''} ${ativas.length ? '' : 'disabled'}><span>Ligado</span></label></header>
-          <p class="apoio">A matéria troca sozinha conforme o tempo que você estuda no dia. Pausas não gastam o bloco.</p>
-          ${ativas.length ? `
-            <p class="rotulo">Blocos principais</p><ul class="roteiro">${blocos('blocos')}</ul>
-            <button data-por="blocos">Adicionar bloco</button>
-            <p class="rotulo">Se sobrar tempo</p><ul class="roteiro">${blocos('excedente')}</ul>
-            <button data-por="excedente">Adicionar bloco extra</button>`
+                <input type="color" value="${esc(m.cor)}" data-materia="${esc(m.id)}" data-campo="cor" aria-label="Cor de ${esc(m.nome)}">
+                <input value="${esc(m.nome)}" maxlength="40" data-materia="${esc(m.id)}" data-campo="nome" aria-label="Nome da matéria">
+                <button class="discreto" data-arquivar="${esc(m.id)}" aria-label="Arquivar ${esc(m.nome)}">Arquivar</button>
+              </li>`).join('')}</ul>` : `
+              <div class="vazio">
+                <span class="vazio-icone">${icone('livro', 22)}</span>
+                <div><strong>Nenhuma matéria ainda</strong>
+                <p class="apoio">Cadastre o que você estuda para separar o tempo por matéria e montar o roteiro.</p></div>
+              </div>`}
+            <form class="linha-nova" data-nova-materia>
+              <label class="campo-cor"><span class="rotulo">Cor</span>
+                <input type="color" name="cor" value="${CORES[materias.length % CORES.length]}" aria-label="Cor da nova matéria"></label>
+              <label class="campo cresce"><span class="rotulo">Nova matéria</span>
+                <input name="nome" placeholder="Ex.: Matemática" required maxlength="40" autocomplete="off"></label>
+              <button>Adicionar</button>
+            </form>
+          </section>
+          <section class="bloco" aria-labelledby="t-roteiro">
+            <header>
+              <div><h3 id="t-roteiro">Roteiro de matérias</h3>
+              <p class="apoio">A matéria troca sozinha conforme o tempo que você estuda no dia. Pausas não gastam o bloco.</p></div>
+              <label class="interruptor"><input type="checkbox" data-roteiro-ativo ${r.ativo ? 'checked' : ''} ${ativas.length ? '' : 'disabled'}><span>${r.ativo ? 'Ligado' : 'Desligado'}</span></label>
+            </header>
+            ${ativas.length ? `
+              <p class="rotulo">Blocos principais${resumo('blocos')}</p>
+              ${r.blocos.length ? `<ul class="roteiro">${blocos('blocos')}</ul>` : '<p class="apoio">Nenhum bloco ainda.</p>'}
+              <button data-por="blocos">${icone('mais', 16)} Adicionar bloco</button>
+              <p class="rotulo">Se sobrar tempo${resumo('excedente')}</p>
+              ${r.excedente.length ? `<ul class="roteiro">${blocos('excedente')}</ul>` : '<p class="apoio">Nenhum bloco extra.</p>'}
+              <button data-por="excedente">${icone('mais', 16)} Adicionar bloco extra</button>`
     : '<p class="apoio">Cadastre uma matéria para montar o roteiro.</p>'}
-        </section>
+          </section>
+        </div>
       </div>`;
   }
+
+  // Meta da semana: total ao vivo, dia desligado fica só leitura e o botão salvar só acende com mudança.
+  function atualizarForm(form) {
+    let minutos = 0;
+    for (const d of [0, 1, 2, 3, 4, 5, 6]) {
+      const lig = form.elements['ativo' + d].checked;
+      const li = form.elements['ativo' + d].closest('li');
+      li.classList.toggle('off', !lig);
+      for (const n of ['h', 'm']) {
+        const campo = form.elements[n + d];
+        campo.readOnly = !lig;
+        if (lig) campo.removeAttribute('aria-disabled'); else campo.setAttribute('aria-disabled', 'true');
+      }
+      if (lig) minutos += (Number(form.elements['h' + d].value) || 0) * 60 + (Number(form.elements['m' + d].value) || 0);
+    }
+    el.querySelector('[data-total]').textContent = duracao(minutos * 60_000);
+    form.querySelector('[data-salvar]').disabled = false;
+  }
+  el.addEventListener('input', (e) => { if (e.target.closest('[data-plano]')) atualizarForm(e.target.form); });
+  el.addEventListener('change', (e) => { if (e.target.name?.startsWith('ativo')) atualizarForm(e.target.form); });
 
   async function fazer(f, msg) {
     try {
@@ -110,7 +155,17 @@ export function telaPlano(el) {
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.arquivar) {
+    if (b.matches('[data-igualar]')) {
+      const form = b.form;
+      const base = [1, 2, 3, 4, 5, 6, 0].find((d) => form.elements['ativo' + d].checked);
+      if (base === undefined) return avisar('Ligue pelo menos um dia primeiro.', true);
+      for (const d of [0, 1, 2, 3, 4, 5, 6]) {
+        if (!form.elements['ativo' + d].checked) continue;
+        form.elements['h' + d].value = form.elements['h' + base].value;
+        form.elements['m' + d].value = form.elements['m' + base].value;
+      }
+      atualizarForm(form);
+    } else if (b.dataset.arquivar) {
       if (!(await confirmar('Arquivar matéria', 'Ela some das escolhas, mas o tempo já estudado continua nos relatórios.', 'Arquivar'))) return;
       fazer(() => pedir('DELETE', '/eu/materias/' + encodeURIComponent(b.dataset.arquivar)));
     } else if (b.dataset.por) {

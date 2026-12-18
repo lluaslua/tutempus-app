@@ -30,6 +30,7 @@ const TRACOS = {
   sair: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
   mais: '<path d="M12 5v14M5 12h14"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  livro: '<path d="M5 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
 };
 export const icone = (nome, tam = 20) =>
   `<svg class="icone" width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACOS[nome]}</svg>`;
