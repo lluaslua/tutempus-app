@@ -1,4 +1,4 @@
-# Publica uma versão nova do Tu Tempus para o app se atualizar sozinho.
+﻿# Publica uma versão nova do Tu Tempus para o app se atualizar sozinho.
 #   .\publicar-versao.ps1 -Versao 0.2.0 -Notas "O que mudou"
 #
 # O que faz: põe a versão nos arquivos, compila o instalador ASSINADO com a sua chave privada, monta
@@ -61,10 +61,11 @@ try {
     } | ConvertTo-Json -Depth 5
     [IO.File]::WriteAllText((Join-Path $saida 'latest.json'), $json)
 
-    Write-Host "`nPronto para publicar a versão $Versao em $repo:"
+    Write-Host "`nPronto para publicar a versão $Versao em ${repo}:"
     Get-ChildItem $saida | ForEach-Object { Write-Host "  $($_.Name)" }
     if ((Read-Host 'Publicar agora? (s/n)') -ne 's') { Write-Host "Não publicado. Os arquivos estão em $saida"; return }
     gh release create "v$Versao" (Join-Path $saida $nome) (Join-Path $saida 'latest.json') --repo $repo --title "Tu Tempus $Versao" --notes $Notas
+    if ($LASTEXITCODE -ne 0) { throw "O gh não conseguiu criar a release (código $LASTEXITCODE). Nada foi publicado." }
     Write-Host "Publicado. Quem tem o app recebe o aviso em até 6 horas (ou ao reabrir)."
 }
 finally {
