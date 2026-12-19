@@ -2,19 +2,19 @@
 #   .\publicar-versao.ps1 -Versao 0.2.0 -Notas "O que mudou"
 #
 # O que faz: põe a versão nos arquivos, compila o instalador ASSINADO com a sua chave privada, monta
-# o latest.json e cria a release no repositório PÚBLICO de versões (só instalador, assinatura e
+# o latest.json e cria a release no repositório PÚBLICO do app (instalador, assinatura e
 # latest.json; o código-fonte continua privado).
 #
 # Antes de usar (uma vez só):
 #   1. A chave privada fica em $HOME\.tauri\tutempus.key (nunca no Git). A chave pública já está no
 #      src-tauri\tauri.conf.json.
-#   2. O repositório público existe: gh repo create lluaslua/tutempus-releases --public
+#   2. O repositório público lluaslua/tutempus-app existe (as releases ficam nele).
 param(
     [Parameter(Mandatory)][string]$Versao,
     [string]$Notas = 'Melhorias e correções.'
 )
 $ErrorActionPreference = 'Stop'
-$repo = 'lluaslua/tutempus-releases'
+$repo = 'lluaslua/tutempus-app'
 $chave = Join-Path $HOME '.tauri\tutempus.key'
 if ($Versao -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a versão no formato 1.2.3' }
 if (-not (Test-Path $chave)) { throw "Não achei a chave privada em $chave." }
