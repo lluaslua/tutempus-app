@@ -21,6 +21,11 @@ const cofre = noApp
 let token = sessionStorage.getItem(CHAVE) || (cofre ? '' : localStorage.getItem(CHAVE)) || '';
 let aoPerderSessao = () => {};
 
+// Últimas respostas de GET, para as telas aparecerem na hora e se atualizarem em seguida.
+const vistos = new Map();
+/** Última resposta guardada de uma rota GET: { dados, em } ou undefined. */
+export const visto = (rota) => vistos.get(rota);
+
 export const logado = () => !!token;
 export const quandoPerderSessao = (f) => { aoPerderSessao = f; };
 
@@ -41,6 +46,7 @@ export async function carregarSessao() {
 
 async function guardar(t, lembrar = true) {
   token = t;
+  vistos.clear();
   localStorage.removeItem(CHAVE);
   sessionStorage.removeItem(CHAVE);
   if (cofre) {
@@ -74,6 +80,7 @@ export async function pedir(metodo, rota, corpo) {
   }
   if (res.status === 429) throw new Error('Muitas tentativas seguidas. Espere um pouco.');
   if (!res.ok) throw new Error(dados?.erro || `Erro ${res.status}`);
+  if (metodo === 'GET') vistos.set(rota, { dados, em: Date.now() });
   return dados;
 }
 

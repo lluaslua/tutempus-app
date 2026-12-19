@@ -1,6 +1,6 @@
 // A sala de estudos: você e os amigos, cada um na sua mesa.
 import { app, estadoDe } from '../app.js';
-import { pedir } from '../api.js';
+import { pedir, visto } from '../api.js';
 import { mesa } from '../avatar.js';
 import { relogio } from '../stats.js';
 import { esc, icone, esqueletoMesas } from '../ui.js';
@@ -92,6 +92,8 @@ export function telaSala(el) {
     await app.agir({ acao: app.sessao.tipo === 'estudo' ? 'pausa_rapida' : 'estudar' });
     carregar();
   };
+  const guardado = visto('/sala');
+  if (guardado) { dados = guardado.dados; recebidoEm = guardado.em; desenhar(); } // mostra já o que viu da última vez
   carregar();
   const intervalo = setInterval(() => { if (!document.hidden) carregar(); }, 10_000);
   document.addEventListener('tique', ticar);

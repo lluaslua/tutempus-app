@@ -1,6 +1,6 @@
 // Adicionar amigos, responder pedidos e o ranking de tempo de estudo.
 import { app } from '../app.js';
-import { pedir } from '../api.js';
+import { pedir, visto } from '../api.js';
 import { face } from '../avatar.js';
 import { duracao } from '../stats.js';
 import { avisar, confirmar, esc, esqueletoLista } from '../ui.js';
@@ -66,16 +66,20 @@ export function telaAmigos(el) {
       </li>`).join('') + (sala.amigos.length ? '' : '<p class="apoio">Você ainda não tem amigos por aqui. Busque alguém pelo nome de usuário.</p>');
   }
 
+  function mostrar(s, p) {
+    sala = s;
+    $('[data-recebidos-bloco]').hidden = !p.recebidos.length;
+    $('[data-recebidos]').innerHTML = p.recebidos.map((x) =>
+      pessoa(x, botao('adicionar', x, 'Aceitar', 'primario') + botao('recusar', x, 'Recusar'))).join('');
+    $('[data-enviados-bloco]').hidden = !p.enviados.length;
+    $('[data-enviados]').innerHTML = p.enviados.map((x) => pessoa(x, botao('cancelar', x, 'Cancelar'))).join('');
+    desenharRanking();
+  }
+
   async function carregar() {
     try {
       const [s, p] = await Promise.all([pedir('GET', '/sala'), pedir('GET', '/amigos/pedidos')]);
-      sala = s;
-      $('[data-recebidos-bloco]').hidden = !p.recebidos.length;
-      $('[data-recebidos]').innerHTML = p.recebidos.map((x) =>
-        pessoa(x, botao('adicionar', x, 'Aceitar', 'primario') + botao('recusar', x, 'Recusar'))).join('');
-      $('[data-enviados-bloco]').hidden = !p.enviados.length;
-      $('[data-enviados]').innerHTML = p.enviados.map((x) => pessoa(x, botao('cancelar', x, 'Cancelar'))).join('');
-      desenharRanking();
+      mostrar(s, p);
     } catch (e) {
       avisar(e.message, true);
     }
@@ -125,6 +129,8 @@ export function telaAmigos(el) {
     }
   });
 
+  const [vs, vp] = [visto('/sala'), visto('/amigos/pedidos')];
+  if (vs && vp) mostrar(vs.dados, vp.dados); // mostra já o que viu da última vez
   carregar();
   const intervalo = setInterval(() => { if (!document.hidden) carregar(); }, 30_000);
   return () => { clearInterval(intervalo); clearTimeout(espera); };

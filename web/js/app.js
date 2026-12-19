@@ -31,7 +31,8 @@ export const app = {
   async recarregarEu() {
     app.eu = await api.pedir('GET', '/eu');
     if (app.eu.fuso_min !== fusoLocal()) {
-      await api.pedir('PATCH', '/eu', { fuso_min: fusoLocal() });
+      // Sem esperar: não precisa segurar a tela por causa disso.
+      api.pedir('PATCH', '/eu', { fuso_min: fusoLocal() }).catch(() => {});
       app.eu.fuso_min = fusoLocal();
     }
   },
@@ -75,11 +76,16 @@ function receberSessao(s) {
   tique();
 }
 
-async function atualizarHistorico() {
-  try {
-    app.historico = await api.pedir('GET', '/eu/historico');
-  } catch { return; }
-  document.dispatchEvent(new CustomEvent('sessao'));
+let historicoEmCurso = null;
+// Se já há um pedido em andamento, quem chama espera por ele em vez de repetir.
+function atualizarHistorico() {
+  historicoEmCurso ??= (async () => {
+    try {
+      app.historico = await api.pedir('GET', '/eu/historico');
+    } catch { return; } finally { historicoEmCurso = null; }
+    document.dispatchEvent(new CustomEvent('sessao'));
+  })();
+  return historicoEmCurso;
 }
 
 function atualizarSelo() {
@@ -225,9 +231,8 @@ function esquecer() {
 async function iniciar() {
   if (!raiz.querySelector('.esq-app')) raiz.innerHTML = esqueletoApp();
   try {
-    await app.recarregarEu();
-    await app.recarregarSessao();
-    await atualizarHistorico();
+    // Os três pedidos são independentes: saem juntos em vez de um esperar o outro.
+    await Promise.all([app.recarregarEu(), app.recarregarSessao(), atualizarHistorico()]);
   } catch (e) {
     if (api.logado()) {
       raiz.innerHTML = `<div class="carregando"><p>${esc(e.message)}</p><button>Tentar de novo</button></div>`;
