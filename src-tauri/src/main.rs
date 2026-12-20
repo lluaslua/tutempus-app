@@ -145,6 +145,23 @@ fn main() {
                 janela.show()?;
             }
 
+            // Iniciar com o Windows: ligado por padrão na primeira vez; depois vale a escolha da bandeja.
+            // Quando já está ligado, regrava a entrada a cada abertura: o caminho do .exe muda se o app
+            // é reinstalado ou movido, e uma entrada apontando para um arquivo que não existe falha calada.
+            let auto = app.autolaunch();
+            let marca = app.path().app_config_dir().ok().map(|p| p.join("inicio-configurado"));
+            if marca.as_ref().is_some_and(|m| !m.exists()) {
+                let _ = auto.enable();
+                if let Some(m) = &marca {
+                    if let Some(pasta) = m.parent() {
+                        let _ = std::fs::create_dir_all(pasta);
+                    }
+                    let _ = std::fs::write(m, "1");
+                }
+            } else if auto.is_enabled().unwrap_or(false) {
+                let _ = auto.enable();
+            }
+
             // Bandeja: Abrir, Iniciar com o Windows, Sair.
             let abrir = MenuItemBuilder::with_id("abrir", "Abrir o Tu Tempus").build(app)?;
             let inicio = CheckMenuItemBuilder::with_id("inicio", "Iniciar com o Windows")

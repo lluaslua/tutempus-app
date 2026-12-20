@@ -1,6 +1,6 @@
 [package]
 name = "tutempus"
-version = "0.1.1"
+version = "0.1.2"
 description = "Tu Tempus: estude junto com os amigos"
 edition = "2021"
 rust-version = "1.77"
@@ -18,7 +18,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 keyring = { version = "3", features = ["windows-native"] }
 
-# ExecutÃ¡vel pequeno: Ã© um app que fica aberto o dia todo.
+# Executavel pequeno: e um app que fica aberto o dia todo.
 [profile.release]
 opt-level = "s"
 lto = true

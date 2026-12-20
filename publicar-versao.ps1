@@ -30,11 +30,13 @@ $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::Ptr
 try {
     # Versão nos dois arquivos (a primeira ocorrência de cada).
     $conf = "$PSScriptRoot\src-tauri\tauri.conf.json"
-    $texto = Get-Content $conf -Raw
-    [IO.File]::WriteAllText($conf, ([regex]'"version": "[^"]*"').Replace($texto, "`"version`": `"$Versao`"", 1))
+    # Lê e grava em UTF-8 sem BOM: sem isso o PowerShell 5.1 lê como ANSI e estraga os acentos a cada versão.
+    $utf8 = [Text.UTF8Encoding]::new($false)
+    $texto = [IO.File]::ReadAllText($conf, $utf8)
+    [IO.File]::WriteAllText($conf, ([regex]'"version": "[^"]*"').Replace($texto, "`"version`": `"$Versao`"", 1), $utf8)
     $cargo = "$PSScriptRoot\src-tauri\Cargo.toml"
-    $texto = Get-Content $cargo -Raw
-    [IO.File]::WriteAllText($cargo, ([regex]'(?m)^version = "[^"]*"').Replace($texto, "version = `"$Versao`"", 1))
+    $texto = [IO.File]::ReadAllText($cargo, $utf8)
+    [IO.File]::WriteAllText($cargo, ([regex]'(?m)^version = "[^"]*"').Replace($texto, "version = `"$Versao`"", 1), $utf8)
 
     Push-Location "$PSScriptRoot\src-tauri"
     cargo tauri build
